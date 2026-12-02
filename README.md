@@ -394,6 +394,37 @@ Before each station's timer update, the mod sets its vanilla time field (`Smelte
 
 </details>
 
+<details>
+<summary><b>BossPortal</b>: carry the Deep North boss's drops through portals instead of sailing them home.</summary>
+
+<br>
+
+When a world loads, the mod looks up the boss that sets each defeat key in `Bosses` (default: the Deep North boss, `defeated_frozenking`) and reads its drop table. Every item in that table is allowed through portals, along with anything in `ExtraItems`. The inventory "no teleport" icon and tooltip disappear to match. Everything else (ores, metals, other bosses' drops) keeps the vanilla rules.
+
+#### Installation
+
+Put `BossPortal.dll` in `BepInEx/plugins/BossPortal/`. Needs Jötunn.
+
+**Multiplayer:** only the player who teleports needs the mod. The portal checks items on that player's machine, so the server and other players don't need it.
+
+#### Configuration
+
+`BepInEx/config/andrei.valheim.bossportal.cfg`, also editable in game (F1, ConfigurationManager):
+
+| Setting | Default | Description |
+|---|---|---|
+| `Bosses` | `defeated_frozenking` | Comma-separated boss defeat keys whose drops may go through portals. Others: `defeated_eikthyr`, `defeated_gdking`, `defeated_bonemass`, `defeated_dragon`, `defeated_goblinking`, `defeated_queen`, `defeated_fader`. |
+| `ExtraItems` | `$item_frozenking_drop, $item_crownjewel` | Comma-separated extra items (default: Sacrificial Blood and the Crown Jewel), as prefab names (`BellFragment`, `DragonEgg`) or item name tokens (`$item_frozenking_drop`). |
+| `DebugLogging` | `false` | Logs each boss's drops and every item that can't go through portals. Whatever item actually blocks a portal is always logged, once. |
+
+#### How it works
+
+Bosses are found in `ZNetScene` by `Character.m_defeatSetGlobalKey`. Drops are read from their `CharacterDrop`, and from `CharacterDrop`/`DropOnDestroyed` on their death-effect prefabs. Every stack of an item shares its prefab's `ItemDrop.ItemData.SharedData`, so the mod sets `m_teleportable = true` there, after `ObjectDB.Awake`/`CopyOtherDB` and `ZNetScene.Awake`. It remembers the vanilla values and puts them back when the config changes.
+
+Some items, like the Deep North boss's Sacrificial Blood, are already marked teleportable but are still blocked by a separate vanilla check: any item with `m_toolTier >= 1000` stops the portal, even with the TeleportAll world modifier. The mod's `Inventory.IsTeleportable` prefix keeps that check for every item except the allowed ones, which it recognizes by item name token or prefab name.
+
+</details>
+
 ---
 
 ## Requirements
