@@ -358,6 +358,42 @@ Put `HandyHammer.dll` in `BepInEx/plugins/HandyHammer/`. Only needed by the play
 
 </details>
 
+<details>
+<summary><b>StationTimers</b>: change how long mills, kilns, smelters, cooking stations etc. take, and see the time left.</summary>
+
+<br>
+
+Each processing station gets a time multiplier that can be changed in game (F1, ConfigurationManager). `1` is vanilla, `0.5` is twice as fast, `2` is twice as slow. Looking at a working station shows the time left, colored like PlantEverything's growth timers:
+
+- Windmill, charcoal kiln, smelter, blast furnace, spinning wheel, eitr refinery: time to the next item and to the whole queue. It also says when the station is paused (no fuel, no wind, no roof) or doesn't have enough fuel for the whole queue.
+- Cooking station, iron cooking station, oven: time left for each item, then the time until it burns.
+- Fermenter, beehive, sap extractor: time to the next mead, honey or sap.
+
+Fuel per item doesn't change. Smelters already burn fuel per item, and the oven's wood burns faster or slower to match.
+
+#### Installation
+
+Put `StationTimers.dll` in `BepInEx/plugins/StationTimers/`. Needs Jötunn.
+
+**Multiplayer:** every player **and** the dedicated server need the mod. A station's timer runs on whichever machine owns it, and the server's multipliers are synced to everyone. Admins can change them in game.
+
+#### Configuration
+
+`BepInEx/config/andrei.valheim.stationtimers.cfg`:
+
+| Setting | Default | Synced from server | Description |
+|---|---|---|---|
+| `ShowTimers` | `true` | No | Show the remaining time in the hover text. |
+| `Windmill`, `CharcoalKiln`, `Smelter`, `BlastFurnace`, `SpinningWheel`, `EitrRefinery`, `CookingStation`, `Oven`, `Fermenter`, `Beehive`, `SapExtractor` | `1` (0.05 to 10) | Yes | Time multiplier for that station. `CookingStation` covers the iron cooking station too. |
+| `OtherStations` | `1` (0.05 to 10) | Yes | Time multiplier for stations added by other mods. |
+| `DebugLogging` | `false` | Yes | Logs which setting each station prefab uses. |
+
+#### How it works
+
+Before each station's timer update, the mod sets its vanilla time field (`Smelter.m_secPerProduct`, `CookingStation` cook times and `m_secPerFuel`, `Fermenter.m_fermentationDuration`, `Beehive`/`SapCollector.m_secPerUnit`) to the original value times the multiplier. Changes take effect within a second, and progress already made is kept.
+
+</details>
+
 ---
 
 ## Requirements
